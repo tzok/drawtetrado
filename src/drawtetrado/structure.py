@@ -7,14 +7,16 @@ import os
 from drawtetrado.svg_painter import Point, ConnType, ConnFlow
 
 # ElTetrado path labels are "<tetrad><tract>". The tract number identifies the
-# column, so this mapping must be a rotation: reversing it would mirror the
-# tetrad and flip the direction of its cWH/cHW cycle. This rotation also puts
-# the first tract in the bottom-right corner of the drawing.
+# column, and ElTetrado numbers columns anticlockwise from the tetrad-A anchor.
+# Position 0 -> 1 -> 2 -> 3 runs clockwise on screen, so the tract order must be
+# reversed here; otherwise every loop turns the wrong way. The block sides are
+# oriented separately by ``OrientGeometry``, so this does not mirror the
+# cWH/cHW pairing. Position 3 is the bottom-right corner of the drawing.
 PATH_POSITIONS = {
     "1": 3,
-    "2": 0,
+    "2": 2,
     "3": 1,
-    "4": 2,
+    "4": 0,
 }
 
 
