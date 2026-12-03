@@ -6,13 +6,15 @@ import os
 
 from drawtetrado.svg_painter import Point, ConnType, ConnFlow
 
-# ElTetrado path labels encode the position inside a tetrad. Position 3 is
-# the bottom-right corner of the drawing.
+# ElTetrado path labels are "<tetrad><tract>". The tract number identifies the
+# column, so this mapping must be a rotation: reversing it would mirror the
+# tetrad and flip the direction of its cWH/cHW cycle. This rotation also puts
+# the first tract in the bottom-right corner of the drawing.
 PATH_POSITIONS = {
     "1": 3,
-    "2": 2,
+    "2": 0,
     "3": 1,
-    "4": 0,
+    "4": 2,
 }
 
 
@@ -57,7 +59,7 @@ class Nucleotide:
 
         shift.y -= self.tetrade_no * (sin_val * (conf.longer + conf.shorter + conf.spacing) + \
                                       conf.tetrade_spacing)
-        if self.GetOnzPlusMinus() == "-":
+        if self.GetGeometrySign() == "-":
             width_0 = conf.longer
             height_0 = sin_val * conf.shorter
             width_1 = conf.shorter
@@ -89,6 +91,19 @@ class Nucleotide:
         if self.onz_full[-1] == "-":
             return "-"
         return "+"
+
+    def GetGeometrySign(self):
+        """Sign that controls the block's long and short sides.
+
+        The ONZ sign describes the nucleotide, but the block sides must follow
+        the direction of the drawn H-bond cycle. A tetrad whose cycle runs
+        opposite to its ONZ sign is drawn with the sides swapped, so its
+        cWH/cHW pairing stays chemically exact. Positions are never mirrored.
+        """
+        sign = self.GetOnzPlusMinus()
+        if self.swap_sides:
+            return "-" if sign == "+" else "+"
+        return sign
 
     def GetStrandFlowOut(self):
         """Flow leaving this nucleotide, based on ElTetrado strand polarity.
@@ -139,6 +154,7 @@ class Nucleotide:
         self.strand_polarity = strand_polarity
         self.tetrade_no = tetr_no
         self.position = pos
+        self.swap_sides = False
         self.connected_to = self.FindConnections(used_nucl)
         self.connected_from = ""
         self.coords = []
@@ -440,7 +456,8 @@ class Quadruplex:
             self.tetrads.append(order)
             tetr_no += 1
 
-        self.AssignPositionsFromPath()
+        self.AssignPositionsFromPath(relation_map)
+        self.OrientGeometry(relation_map)
 
     def GetChainFirstLast(self):
         chains = {}
@@ -539,8 +556,15 @@ class Quadruplex:
             lst[nucl.tetrade_no * 4 + nucl.position] = group * 4 + tract_index
         return lst
 
-    def AssignPositionsFromPath(self):
-        """Assign tetrad positions directly from the ElTetrado path."""
+    def AssignPositionsFromPath(self, relation_map=None):
+        """Assign tetrad positions from the ElTetrado path.
+
+        The path number is the tract index, so it identifies a column. The
+        number-to-position mapping is a rotation, which preserves the cyclic
+        order around each tetrad. Returns False when the path is absent or
+        when it would give an inconsistent H-bond direction; in that case the
+        base-pair cycle assigned in ``PrepareNucleotides`` is kept.
+        """
         if len(self.paths) != 1:
             return False
 
@@ -577,25 +601,63 @@ class Quadruplex:
             name = self.tracts[0][tract_index][level]
             if name not in self.nucl_quad:
                 return False
+            if name in positions:
+                return False
 
             positions[name] = PATH_POSITIONS[number]
 
         if len(positions) != len(self.nucl_quad):
             return False
 
-        for name, position in positions.items():
-            self.nucl_quad[name].position = position
-
         new_tetrads = []
         for level in range(len(self.tetrads)):
             tetrad = ["", "", "", ""]
-            for name, nucl in self.nucl_quad.items():
-                if nucl.tetrade_no == level:
-                    tetrad[nucl.position] = name
+            for name, position in positions.items():
+                if self.nucl_quad[name].tetrade_no == level:
+                    tetrad[position] = name
             new_tetrads.append(tetrad)
 
+        if relation_map is not None:
+            for tetrad in new_tetrads:
+                labels = {
+                    relation_map[(tetrad[index], tetrad[(index + 1) % 4])]
+                    for index in range(4)
+                    if (tetrad[index], tetrad[(index + 1) % 4]) in relation_map
+                }
+                if len(labels) > 1:
+                    return False
+
+        for name, position in positions.items():
+            self.nucl_quad[name].position = position
         self.tetrads = new_tetrads
         return True
+
+    def OrientGeometry(self, relation_map):
+        """Choose the block orientation for every tetrad.
+
+        A ``+`` geometry draws cWH along increasing positions and a ``-``
+        geometry draws cHW. The orientation only swaps the long and short
+        sides of the nucleotide blocks; it never reflects positions.
+        """
+        for tetrad in self.tetrads:
+            if len(tetrad) != 4:
+                continue
+
+            lw = None
+            for index in range(4):
+                candidate = relation_map.get(
+                    (tetrad[index], tetrad[(index + 1) % 4])
+                )
+                if candidate in ("cWH", "cHW"):
+                    lw = candidate
+                    break
+            if lw is None:
+                continue
+
+            desired = "+" if lw == "cWH" else "-"
+            for name in tetrad:
+                nucl = self.nucl_quad[name]
+                nucl.swap_sides = desired != nucl.GetOnzPlusMinus()
 
     def Optimize(self):
         """Apply the forced 5' orientation, if requested.

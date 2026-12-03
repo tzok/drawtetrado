@@ -2335,11 +2335,11 @@ installing the package, run:
 python -m unittest discover -s tests -v
 ```
 
-The regression tests cover tetrad orientation (`cWH`/`cHW` pairing),
-deterministic layout from the ElTetrado path, tract column alignment, ElTetrado
-strand polarities and backbone entry sides, legacy inputs without `lw`
-base-pair annotations, and end-to-end SVG generation. CI runs them on pushes
-and pull requests to `main`.
+The regression tests cover tetrad orientation and block side pairing
+(`cWH`/`cHW`), deterministic layout from the ElTetrado path, tract column
+alignment, ElTetrado strand polarities and backbone entry sides, legacy inputs
+without `lw` base-pair annotations, and end-to-end SVG generation. CI runs them
+on pushes and pull requests to `main`.
 
 # Bibliography
 
