@@ -6,12 +6,15 @@ import os
 
 from drawtetrado.svg_painter import Point, ConnType, ConnFlow
 
-REFLECTIONS = {
-    (2, 1, 0, 3),
-    (3, 2, 1, 0),
-    (0, 3, 2, 1),
-    (1, 0, 3, 2),
+# ElTetrado path labels encode the position inside a tetrad. Position 3 is
+# the bottom-right corner of the drawing.
+PATH_POSITIONS = {
+    "1": 3,
+    "2": 2,
+    "3": 1,
+    "4": 0,
 }
+
 
 class Nucleotide:
     def FindConnections(self, used):
@@ -54,7 +57,7 @@ class Nucleotide:
 
         shift.y -= self.tetrade_no * (sin_val * (conf.longer + conf.shorter + conf.spacing) + \
                                       conf.tetrade_spacing)
-        if self.GetGeometrySign() == "-":
+        if self.GetOnzPlusMinus() == "-":
             width_0 = conf.longer
             height_0 = sin_val * conf.shorter
             width_1 = conf.shorter
@@ -86,18 +89,6 @@ class Nucleotide:
         if self.onz_full[-1] == "-":
             return "-"
         return "+"
-
-    def GetGeometrySign(self):
-        """Sign used to draw the nucleotide block.
-
-        A tetrad that was reflected to align its tract is drawn mirrored, so
-        its block geometry must use the opposite sign. The ONZ colour still
-        uses the original sign.
-        """
-        sign = self.GetOnzPlusMinus()
-        if self.mirrored:
-            sign = "-" if sign == "+" else "+"
-        return sign
 
     def GetStrandFlowOut(self):
         """Flow leaving this nucleotide, based on ElTetrado strand polarity.
@@ -148,7 +139,6 @@ class Nucleotide:
         self.strand_polarity = strand_polarity
         self.tetrade_no = tetr_no
         self.position = pos
-        self.mirrored = False
         self.connected_to = self.FindConnections(used_nucl)
         self.connected_from = ""
         self.coords = []
@@ -306,35 +296,18 @@ class Quadruplex:
     
 
     def ForceFivePrime(self):
+        """Rotate every tetrad so the 5' nucleotide is in position 3."""
         first_chain = next(iter(self.chains.values()))
         five_name = first_chain["first"]
         five_prime = self.nucl_quad[five_name]
 
-        max_level = len(self.tetrads) - 1
-
-        # 5' na górze
-        if five_prime.tetrade_no == max_level:
-            for nucl in self.nucl_quad.values():
-                nucl.tetrade_no = max_level - nucl.tetrade_no
-            self.tetrads.reverse()
-            self.tracts.reverse()
-
-            five_prime = self.nucl_quad[five_name]
-
-
-        # 5' w środku
-        if 0 < five_prime.tetrade_no < max_level:
-            five_prime = self.nucl_quad[five_name]
-
-
-        curr_pos = five_prime.position
-        shift = (3 - curr_pos) % 4
+        shift = (3 - five_prime.position) % 4
         self.Rotate(shift)
 
         new_tetrads = [["", "", "", ""] for _ in range(len(self.tetrads))]
         for name, nucl in self.nucl_quad.items():
             new_tetrads[nucl.tetrade_no][nucl.position] = name
-        
+
         self.tetrads = new_tetrads
 
 
@@ -467,6 +440,8 @@ class Quadruplex:
             self.tetrads.append(order)
             tetr_no += 1
 
+        self.AssignPositionsFromPath()
+
     def GetChainFirstLast(self):
         chains = {}
         for _, nucl in self.nucl_quad.items():
@@ -501,22 +476,25 @@ class Quadruplex:
         if quadruplex_id < len(structure.strand_polarities):
             for polarity_map in structure.strand_polarities[quadruplex_id]:
                 self.strand_polarity_of.update(polarity_map)
-        self.PrepareNucleotides(structure, quadruplex_id, tetrad_id)
-        self.chains = self.GetChainFirstLast()
+        if quadruplex_id < len(structure.paths):
+            self.paths = structure.paths[quadruplex_id]
+        else:
+            self.paths = []
+
         if tetrad_id >= 0:
             single_tracts = []
             single_tracts.append(structure.tracts[quadruplex_id][tetrad_id])
             self.tracts = single_tracts
 
-            # Loop
             single_loops = []
             single_loops.append(structure.loops[quadruplex_id][tetrad_id])
             self.loops = single_loops
-
-        
         else:
             self.tracts = structure.tracts[quadruplex_id]
             self.loops = structure.loops[quadruplex_id]
+
+        self.PrepareNucleotides(structure, quadruplex_id, tetrad_id)
+        self.chains = self.GetChainFirstLast()
 
 
         if os.getenv("draw_bulgeloop"):
@@ -561,67 +539,88 @@ class Quadruplex:
             lst[nucl.tetrade_no * 4 + nucl.position] = group * 4 + tract_index
         return lst
 
-    # Use C++ code to rotate tetrads for more readable output.
-    def Optimize(self, optimizer = "./svg_optimizer"):
-        import optimizer
-        optimized = optimizer.solve(self.GetNucleotidesPositions(),
-                                    self.GetSameRotations(),
-                                    self.GetAlignments())
+    def AssignPositionsFromPath(self):
+        """Assign tetrad positions directly from the ElTetrado path."""
+        if len(self.paths) != 1:
+            return False
 
-        # A reflected tetrad must be drawn mirrored, otherwise its
-        # cWH/cHW pairing would be reversed.
+        path = self.paths[0]
+        if not path or len(path) != len(self.nucl_quad):
+            return False
+        if not self.tracts or len(self.tracts[0]) != 4:
+            return False
+
+        min_indices = [
+            min(self.nucl_quad[name].index for name in tetrad)
+            for tetrad in self.tetrads
+        ]
+        levels_in_5p_order = sorted(
+            range(len(self.tetrads)), key=lambda level: min_indices[level]
+        )
+
+        letter_to_level = {}
+        for label_index, level in enumerate(levels_in_5p_order):
+            letter_to_level[chr(ord("A") + label_index)] = level
+
+        positions = {}
+        for label in path:
+            letter = label[0]
+            number = label[1:]
+            if letter not in letter_to_level or number not in PATH_POSITIONS:
+                return False
+
+            level = letter_to_level[letter]
+            tract_index = int(number) - 1
+            if tract_index < 0 or tract_index >= len(self.tracts[0]):
+                return False
+
+            name = self.tracts[0][tract_index][level]
+            if name not in self.nucl_quad:
+                return False
+
+            positions[name] = PATH_POSITIONS[number]
+
+        if len(positions) != len(self.nucl_quad):
+            return False
+
+        for name, position in positions.items():
+            self.nucl_quad[name].position = position
+
+        new_tetrads = []
         for level in range(len(self.tetrads)):
-            permutation = tuple(int(optimized[level * 4 + index]) for index in range(4))
-            mirrored = permutation in REFLECTIONS
-            for nucl in self.nucl_quad.values():
+            tetrad = ["", "", "", ""]
+            for name, nucl in self.nucl_quad.items():
                 if nucl.tetrade_no == level:
-                    nucl.mirrored = mirrored
+                    tetrad[nucl.position] = name
+            new_tetrads.append(tetrad)
 
-        # Update position for nucleotide.
-        for _, nucl in self.nucl_quad.items():
-            pos = nucl.position + nucl.tetrade_no * 4
-            for x in range(4):
-                if int(optimized[nucl.tetrade_no * 4 + x]) == nucl.position:
-                    nucl.position = x
-                    break
+        self.tetrads = new_tetrads
+        return True
 
-     
-        
+    def Optimize(self):
+        """Apply the forced 5' orientation, if requested.
 
-        # Update positions in tetrades. For Tetrade border
-        level = 0
-        for tetrad in self.tetrads:
-            new_positions = []
-            new_positions.append(tetrad[int(optimized[level * 4 + 0])])
-            new_positions.append(tetrad[int(optimized[level * 4 + 1])])
-            new_positions.append(tetrad[int(optimized[level * 4 + 2])])
-            new_positions.append(tetrad[int(optimized[level * 4 + 3])])
+        The layout itself is deterministic and comes from the input data:
+        ``PrepareNucleotides()`` assigns positions from the ElTetrado path
+        when it is available, and otherwise from the base-pair cycle.
+        """
+        if not os.getenv("draw_5prime"):
+            return
 
-            #print("{0} -> {1}".format(tetrad, new_positions))
-            for i, val in enumerate(new_positions):
-                tetrad[i] = new_positions[i]
+        self.ForceFivePrime()
 
-            level = level + 1
+        for nucl in self.nucl_quad.values():
+            nucl.connection_type = ConnType.UNKNOWN
+            nucl.flow_in = ConnFlow.UNKNOWN
+            nucl.flow_out = ConnFlow.UNKNOWN
+            nucl.connected_from = ""
+            nucl.priority_conn = -1
+            nucl.priority_edge = -1
+            nucl.priority_nucl = -1
 
-
-        if os.getenv("draw_5prime"):
-           self.ForceFivePrime()
-
-           for nucl in self.nucl_quad.values():
-               nucl.connection_type = ConnType.UNKNOWN
-               nucl.flow_in = ConnFlow.UNKNOWN
-               nucl.flow_out = ConnFlow.UNKNOWN
-               nucl.connected_from = ""
-
-            
-               nucl.priority_conn = -1
-               nucl.priority_edge = -1
-               nucl.priority_nucl = -1
-                    
-           self.chains = self.GetChainFirstLast()
-
-           self.DetermineConnectionTypes()
-           self.CalculateFlow(self.chains[next(iter(self.chains))])    
+        self.chains = self.GetChainFirstLast()
+        self.DetermineConnectionTypes()
+        self.CalculateFlow(self.chains[next(iter(self.chains))])
 
     
     
@@ -819,6 +818,7 @@ class Structure:
         self.tetrads_order = []
         self.single_tetrads = []
         self.tracts = []
+        self.paths = []
         self.strand_polarities = []
         self.loops = []
 
@@ -884,6 +884,7 @@ class Structure:
             single_tetrads_local = []
             tetrad_unordered = {}
             tracts_all = []
+            paths_all = []
             strand_polarities_all = []
             loops_all = []
             for _, quadruplex in enumerate(helice["quadruplexes"]):
@@ -896,6 +897,8 @@ class Structure:
                     tracts_all.append(quadruplex["tracts"])
                 else:
                     tracts_all.append(list())
+
+                paths_all.append(quadruplex.get("path", list()))
 
                 polarity_map = {}
                 if "strandPolarities" in quadruplex and "tracts" in quadruplex:
@@ -938,17 +941,14 @@ class Structure:
                     if len(tetrad_pairs) == 0:
                         break
 
-            tetrad_ordered.reverse()
-
-            
-            
-            
-            # Do not add single tetrads as quadruplexes.
+            # Keep the ElTetrado tetrad order. Reversing it would mirror the
+            # whole quadruplex and flip the direction of loops and H-bonds.
             if len(tetrad_ordered) > 1:
                 self.tetrads_order.append(tetrad_ordered)
                 self.tetrads.append(tetrad_unordered)
 
             self.tracts.append(tracts_all)
+            self.paths.append(paths_all)
             self.strand_polarities.append(strand_polarities_all)
             self.loops.append(loops_all)
             self.single_tetrads.append(single_tetrads_local)
