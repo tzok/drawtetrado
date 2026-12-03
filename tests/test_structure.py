@@ -153,6 +153,35 @@ def side_name(length, other):
     return "long" if length > other else "short"
 
 
+def loop_flanks(structure_obj, quadruplex, loop):
+    """Return the tetrad nucleotides flanking a loop, in 5' -> 3' order."""
+    nucleotides = loop.get("nucleotides", [])
+    if not nucleotides:
+        return None, None
+
+    loop_start = structure_obj.nucleotides.get(nucleotides[0])
+    loop_finish = structure_obj.nucleotides.get(nucleotides[-1])
+    if loop_start is None or loop_finish is None:
+        return None, None
+
+    prev_name = None
+    next_name = None
+    prev_index = -1
+    next_index = 10 ** 9
+
+    for name, nucl in quadruplex.nucl_quad.items():
+        if nucl.chain != loop_start["chain"]:
+            continue
+        if loop_start["index"] > nucl.index > prev_index:
+            prev_index = nucl.index
+            prev_name = name
+        if loop_finish["index"] < nucl.index < next_index:
+            next_index = nucl.index
+            next_name = name
+
+    return prev_name, next_name
+
+
 class TetradOrientationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -289,6 +318,65 @@ class BlockGeometryTests(unittest.TestCase):
             quadruplex.nucl_quad["X.DG3"], quadruplex.nucl_quad["X.DG8"]
         )
         self.assertGreater(length_3, length_8)
+
+
+class LoopDirectionTests(unittest.TestCase):
+    """Loop signs must follow ElTetrado's column transition convention."""
+
+    def assert_loop_directions(self, fixture):
+        structure_obj = structure.Structure().fromFile(str(DATA / fixture))
+        quadruplex = structure.Quadruplex(structure_obj, 0)
+
+        # Position 0 -> 1 -> 2 -> 3 is clockwise on screen, while ElTetrado
+        # numbers columns anticlockwise. A "+" loop goes to the clockwise-next
+        # column and a "-" loop to the anticlockwise-next one.
+        expected_delta = {"+": 1, "-": 3, "diagonal": 2}
+
+        for loop_group in quadruplex.loops:
+            for loop in loop_group:
+                if not loop.get("nucleotides"):
+                    continue
+                loop_type = loop.get("type", "")
+                key = "diagonal" if loop_type == "diagonal" else loop_type[-1:]
+                if key not in expected_delta:
+                    continue
+
+                prev_name, next_name = loop_flanks(
+                    structure_obj, quadruplex, loop
+                )
+                self.assertIsNotNone(
+                    prev_name, "loop {} has no 5' flank".format(loop_type)
+                )
+                self.assertIsNotNone(
+                    next_name, "loop {} has no 3' flank".format(loop_type)
+                )
+
+                delta = (
+                    quadruplex.nucl_quad[next_name].position
+                    - quadruplex.nucl_quad[prev_name].position
+                ) % 4
+                self.assertEqual(
+                    delta,
+                    expected_delta[key],
+                    "{} loop {} -> {} moves {} positions".format(
+                        loop_type, prev_name, next_name, delta
+                    ),
+                )
+
+    def test_9xnj_loop_directions(self):
+        self.assert_loop_directions("9xnj.json")
+
+    def test_9xnw_loop_directions(self):
+        self.assert_loop_directions("9xnw.json")
+
+    def test_9xo8_loop_directions(self):
+        self.assert_loop_directions("9xo8.json")
+
+    def test_8taa_loop_directions(self):
+        self.assert_loop_directions("8taa.json")
+
+    def test_7ys7_loop_directions(self):
+        self.assert_loop_directions("7ys7.json")
 
 
 class TractAlignmentTests(unittest.TestCase):
