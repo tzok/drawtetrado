@@ -1,0 +1,552 @@
+{
+  "metals": [],
+  "nucleotides": [
+    {
+      "index": 1,
+      "chain": "X",
+      "number": 1,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DT1",
+      "shortName": "T",
+      "chi": -161.22128482735982,
+      "glycosidicBond": "anti",
+      "sugarPucker": "North"
+    },
+    {
+      "index": 2,
+      "chain": "X",
+      "number": 2,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DT2",
+      "shortName": "T",
+      "chi": -156.20878109855022,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 3,
+      "chain": "X",
+      "number": 3,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG3",
+      "shortName": "G",
+      "chi": -92.96176222581835,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 4,
+      "chain": "X",
+      "number": 4,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG4",
+      "shortName": "G",
+      "chi": -128.7584748304885,
+      "glycosidicBond": "anti",
+      "sugarPucker": "North"
+    },
+    {
+      "index": 5,
+      "chain": "X",
+      "number": 5,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG5",
+      "shortName": "G",
+      "chi": -124.84593226504244,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 6,
+      "chain": "X",
+      "number": 6,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DC6",
+      "shortName": "C",
+      "chi": -107.59566927040237,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 7,
+      "chain": "X",
+      "number": 7,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG7",
+      "shortName": "G",
+      "chi": -129.30692583702032,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 8,
+      "chain": "X",
+      "number": 8,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG8",
+      "shortName": "G",
+      "chi": -104.40030416425506,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 9,
+      "chain": "X",
+      "number": 9,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG9",
+      "shortName": "G",
+      "chi": -118.10352624509302,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 10,
+      "chain": "X",
+      "number": 10,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DA10",
+      "shortName": "A",
+      "chi": -97.31281155513875,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 11,
+      "chain": "X",
+      "number": 11,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DC11",
+      "shortName": "C",
+      "chi": -109.49793291015847,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 12,
+      "chain": "X",
+      "number": 12,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DC12",
+      "shortName": "C",
+      "chi": -116.04274520314213,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 13,
+      "chain": "X",
+      "number": 13,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DT13",
+      "shortName": "T",
+      "chi": -116.42512704241716,
+      "glycosidicBond": "anti",
+      "sugarPucker": "North"
+    },
+    {
+      "index": 14,
+      "chain": "X",
+      "number": 14,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG14",
+      "shortName": "G",
+      "chi": -114.07271382668193,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 15,
+      "chain": "X",
+      "number": 15,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG15",
+      "shortName": "G",
+      "chi": -102.89603279425464,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 16,
+      "chain": "X",
+      "number": 16,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG16",
+      "shortName": "G",
+      "chi": -127.68140161431188,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 17,
+      "chain": "X",
+      "number": 17,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DC17",
+      "shortName": "C",
+      "chi": -108.2694962859178,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 18,
+      "chain": "X",
+      "number": 18,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG18",
+      "shortName": "G",
+      "chi": -136.37545587992264,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 19,
+      "chain": "X",
+      "number": 19,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG19",
+      "shortName": "G",
+      "chi": -98.27032178387496,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 20,
+      "chain": "X",
+      "number": 20,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DG20",
+      "shortName": "G",
+      "chi": -114.44169941800844,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 21,
+      "chain": "X",
+      "number": 21,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DA21",
+      "shortName": "A",
+      "chi": -96.0213494999859,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 22,
+      "chain": "X",
+      "number": 22,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DC22",
+      "shortName": "C",
+      "chi": -113.18595027707676,
+      "glycosidicBond": "anti",
+      "sugarPucker": "South"
+    },
+    {
+      "index": 23,
+      "chain": "X",
+      "number": 23,
+      "icode": null,
+      "molecule": "DNA",
+      "fullName": "X.DC23",
+      "shortName": "C",
+      "chi": -85.00476238485669,
+      "glycosidicBond": "anti",
+      "sugarPucker": "North"
+    }
+  ],
+  "basePairs": [
+    {
+      "nt1": "X.DG3",
+      "nt2": "X.DG7",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG3",
+      "nt2": "X.DG18",
+      "lw": "cHW",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG4",
+      "nt2": "X.DG8",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG4",
+      "nt2": "X.DG19",
+      "lw": "cHW",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG5",
+      "nt2": "X.DG9",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG5",
+      "nt2": "X.DG20",
+      "lw": "cHW",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG7",
+      "nt2": "X.DG14",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG8",
+      "nt2": "X.DG15",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG9",
+      "nt2": "X.DG16",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG14",
+      "nt2": "X.DG18",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG15",
+      "nt2": "X.DG19",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DG16",
+      "nt2": "X.DG20",
+      "lw": "cWH",
+      "inTetrad": true,
+      "canonical": false
+    },
+    {
+      "nt1": "X.DA21",
+      "nt2": "X.DC23",
+      "lw": "cSH",
+      "inTetrad": false,
+      "canonical": false
+    }
+  ],
+  "helices": [
+    {
+      "quadruplexes": [
+        {
+          "tetrads": [
+            {
+              "id": "X.DG3-X.DG7-X.DG14-X.DG18",
+              "nt1": "X.DG3",
+              "nt2": "X.DG7",
+              "nt3": "X.DG14",
+              "nt4": "X.DG18",
+              "onz": "O+",
+              "gbaClassification": "VIIIa",
+              "planarityDeviation": 0.27610045186621635,
+              "ionsChannel": [],
+              "ionsOutside": []
+            },
+            {
+              "id": "X.DG4-X.DG8-X.DG15-X.DG19",
+              "nt1": "X.DG4",
+              "nt2": "X.DG8",
+              "nt3": "X.DG15",
+              "nt4": "X.DG19",
+              "onz": "O+",
+              "gbaClassification": "VIIIa",
+              "planarityDeviation": 0.40097608630387926,
+              "ionsChannel": [],
+              "ionsOutside": []
+            },
+            {
+              "id": "X.DG5-X.DG9-X.DG16-X.DG20",
+              "nt1": "X.DG5",
+              "nt2": "X.DG9",
+              "nt3": "X.DG16",
+              "nt4": "X.DG20",
+              "onz": "O+",
+              "gbaClassification": "VIIIa",
+              "planarityDeviation": 0.45595980401297526,
+              "ionsChannel": [],
+              "ionsOutside": []
+            }
+          ],
+          "onzm": "Op+",
+          "handedness": "right",
+          "tetradPolarities": [
+            "anticlockwise",
+            "anticlockwise",
+            "anticlockwise"
+          ],
+          "strandPolarities": [
+            [
+              "plus",
+              "plus",
+              "plus"
+            ],
+            [
+              "plus",
+              "plus",
+              "plus"
+            ],
+            [
+              "minus",
+              "plus",
+              "plus"
+            ],
+            [
+              "plus",
+              "plus",
+              "plus"
+            ]
+          ],
+          "loopClassification": {
+            "classification": "1a",
+            "loopProgression": "-(ppp)"
+          },
+          "gbaClassification": [
+            "VIII"
+          ],
+          "tracts": [
+            [
+              "X.DG3",
+              "X.DG4",
+              "X.DG5"
+            ],
+            [
+              "X.DG7",
+              "X.DG8",
+              "X.DG9"
+            ],
+            [
+              "X.DG14",
+              "X.DG15",
+              "X.DG16"
+            ],
+            [
+              "X.DG18",
+              "X.DG19",
+              "X.DG20"
+            ]
+          ],
+          "path": [
+            "A1",
+            "B1",
+            "C1",
+            "A2",
+            "B2",
+            "C2",
+            "A3",
+            "B3",
+            "C3",
+            "A4",
+            "B4",
+            "C4"
+          ],
+          "bulges": [],
+          "loops": [
+            {
+              "type": "propeller-",
+              "nucleotides": [
+                "X.DC6"
+              ],
+              "missing": []
+            },
+            {
+              "type": "propeller-",
+              "nucleotides": [
+                "X.DA10",
+                "X.DC11",
+                "X.DC12",
+                "X.DT13"
+              ],
+              "missing": []
+            },
+            {
+              "type": "propeller-",
+              "nucleotides": [
+                "X.DC17"
+              ],
+              "missing": []
+            }
+          ],
+          "snapbacks": [],
+          "tags": [
+            "has_inverted_strand_polarity",
+            "parallel"
+          ]
+        }
+      ],
+      "tetradPairs": [
+        {
+          "tetrad1": "X.DG3-X.DG7-X.DG14-X.DG18",
+          "tetrad2": "X.DG4-X.DG8-X.DG15-X.DG19",
+          "direction": "parallel",
+          "rise": 3.4095564013230755,
+          "twist": 22.75044788161902
+        },
+        {
+          "tetrad1": "X.DG4-X.DG8-X.DG15-X.DG19",
+          "tetrad2": "X.DG5-X.DG9-X.DG16-X.DG20",
+          "direction": "parallel",
+          "rise": 3.460699455352393,
+          "twist": 28.016411554163035
+        }
+      ]
+    }
+  ],
+  "dotBracket": {
+    "sequence": "TTGGGCGGGACCTGGGCGGGACC",
+    "line1": "..([{.)]}....([{.)]}...",
+    "line2": "..([{.([{....)]}.)]}..."
+  },
+  "quadruplexDotBracket": {
+    "sequence": "TTGGGCGGGACCTGGGCGGGACC",
+    "structure": "..QRS.qrs....QRS.qrs...",
+    "chi": "aaaaaaaaaaaaaaaaaaaaaaa",
+    "sugar": "NSSNSSSSSSSSNSSSSSSSSSN",
+    "loop": ".....p...pppp...p......"
+  }
+}
