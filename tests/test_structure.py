@@ -1,3 +1,4 @@
+import math
 import signal
 import tempfile
 import unittest
@@ -110,6 +111,48 @@ def visual_pair_lw(quadruplex, structure_obj, tetrad, nt1, nt2):
     raise AssertionError("{} and {} are not adjacent".format(nt1, nt2))
 
 
+def side_midpoints(nucl):
+    coords = nucl.coords
+    return [
+        ((coords[index].x + coords[(index + 1) % 4].x) / 2,
+         (coords[index].y + coords[(index + 1) % 4].y) / 2)
+        for index in range(4)
+    ]
+
+
+def side_lengths(nucl):
+    coords = nucl.coords
+    return [
+        math.dist(
+            (coords[index].x, coords[index].y),
+            (coords[(index + 1) % 4].x, coords[(index + 1) % 4].y),
+        )
+        for index in range(4)
+    ]
+
+
+def facing_side_lengths(nucl_1, nucl_2):
+    """Lengths of the two block sides that face each other."""
+    midpoints_1 = side_midpoints(nucl_1)
+    midpoints_2 = side_midpoints(nucl_2)
+    lengths_1 = side_lengths(nucl_1)
+    lengths_2 = side_lengths(nucl_2)
+
+    best = None
+    for index_1, point_1 in enumerate(midpoints_1):
+        for index_2, point_2 in enumerate(midpoints_2):
+            distance = math.dist(point_1, point_2)
+            if best is None or distance < best[0]:
+                best = (distance, index_1, index_2)
+
+    _, index_1, index_2 = best
+    return lengths_1[index_1], lengths_2[index_2]
+
+
+def side_name(length, other):
+    return "long" if length > other else "short"
+
+
 class TetradOrientationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -170,6 +213,82 @@ class TetradOrientationTests(unittest.TestCase):
             visual_pair_lw(quadruplex, self.structure, tetrad, "A.DG21", "A.DG24"),
             "cWH",
         )
+
+
+class BlockGeometryTests(unittest.TestCase):
+    """The long/short sides must follow the drawn cWH/cHW direction."""
+
+    def assert_block_sides_follow_lw(self, fixture):
+        from drawtetrado.svg_painter import Config
+
+        structure_obj = structure.Structure().fromFile(str(DATA / fixture))
+        quadruplex = structure.Quadruplex(structure_obj, 0)
+        conf = Config(1.0, str(ROOT / "config.json"))
+        for nucl in quadruplex.nucl_quad.values():
+            nucl.CalculateCoordinates(conf)
+
+        expected_sides = {"cWH": ("short", "long"), "cHW": ("long", "short")}
+        for tetrad in quadruplex.tetrads:
+            for index in range(4):
+                nt1 = tetrad[index]
+                nt2 = tetrad[(index + 1) % 4]
+                lw = pair_lw(structure_obj, nt1, nt2)
+
+                self.assertIn(
+                    lw,
+                    expected_sides,
+                    "{} -> {} has no cWH/cHW label".format(nt1, nt2),
+                )
+
+                length_1, length_2 = facing_side_lengths(
+                    quadruplex.nucl_quad[nt1], quadruplex.nucl_quad[nt2]
+                )
+                drawn = (
+                    side_name(length_1, length_2),
+                    side_name(length_2, length_1),
+                )
+                self.assertEqual(
+                    drawn,
+                    expected_sides[lw],
+                    "{} -> {} is {} but drawn as {} -> {}".format(
+                        nt1, nt2, lw, drawn[0], drawn[1]
+                    ),
+                )
+
+    def test_9xnj_block_sides_follow_lw(self):
+        self.assert_block_sides_follow_lw("9xnj.json")
+
+    def test_9xnw_block_sides_follow_lw(self):
+        self.assert_block_sides_follow_lw("9xnw.json")
+
+    def test_9xo8_block_sides_follow_lw(self):
+        self.assert_block_sides_follow_lw("9xo8.json")
+
+    def test_8taa_block_sides_follow_lw(self):
+        self.assert_block_sides_follow_lw("8taa.json")
+
+    def test_7ys7_block_sides_follow_lw(self):
+        self.assert_block_sides_follow_lw("7ys7.json")
+
+    def test_9xnj_dg3_contacts_dg8_with_its_long_side(self):
+        structure_obj = structure.Structure().fromFile(str(DATA / "9xnj.json"))
+        quadruplex = structure.Quadruplex(structure_obj, 0)
+
+        self.assertEqual(
+            pair_lw(structure_obj, "X.DG3", "X.DG8"),
+            "cHW",
+        )
+
+        from drawtetrado.svg_painter import Config
+
+        conf = Config(1.0, str(ROOT / "config.json"))
+        for nucl in quadruplex.nucl_quad.values():
+            nucl.CalculateCoordinates(conf)
+
+        length_3, length_8 = facing_side_lengths(
+            quadruplex.nucl_quad["X.DG3"], quadruplex.nucl_quad["X.DG8"]
+        )
+        self.assertGreater(length_3, length_8)
 
 
 class TractAlignmentTests(unittest.TestCase):
